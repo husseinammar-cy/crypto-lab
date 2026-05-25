@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CryptoLab — مكتبة التشفير التفاعلية</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&family=JetBrains+Mono:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #02060f;
+  --s1:       #060e1c;
+  --s2:       #0a1628;
+  --s3:       #0f1f35;
+  --border:   rgba(30,120,200,0.15);
+  --border2:  rgba(30,120,200,0.35);
+  --cyan:     #00d4ff;
+  --blue:     #1e78c8;
+  --green:    #00ff9d;
+  --orange:   #ff8c42;
+  --red:      #ff4466;
+  --yellow:   #ffd166;
+  --violet:   #b06fff;
+  --text:     #8ab4cc;
+  --text2:    #456070;
+  --white:    #ddeeff;
+  --mono:     'JetBrains Mono', monospace;
+  --sans:     'Tajawal', sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:var(--sans);
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ── BACKGROUND ── */
+.bg-fx{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 70% 40% at 85% 15%, rgba(0,212,255,0.04) 0%,transparent 60%),
+    radial-gradient(ellipse 50% 60% at 5% 90%,  rgba(30,120,200,0.04) 0%,transparent 60%),
+    repeating-linear-gradient(0deg,transparent,transparent 39px,rgba(30,120,200,0.025) 39px,rgba(30,120,200,0.025) 40px),
+    repeating-linear-gradient(90deg,transparent,transparent 39px,rgba(30,120,200,0.025) 39px,rgba(30,120,200,0.025) 40px);
+}
+
+/* ── LAYOUT ── */
+.wrap{max-width:1000px;margin:0 auto;padding:2rem 1rem 5rem;position:relative;z-index:1;}
+
+/* ── HEADER ── */
+header{text-align:center;padding:2.5rem 0 2rem;animation:fadeDown .7s ease both;}
+.logo-badge{
+  display:inline-flex;align-items:center;gap:.5rem;
+  font-family:var(--mono);font-size:.65rem;letter-spacing:3px;color:var(--cyan);
+  border:1px solid rgba(0,212,255,.25);padding:.3rem .9rem;border-radius:2px;
+  margin-bottom:1.2rem;text-transform:uppercase;
+  background:rgba(0,212,255,.04);
+}
+.logo-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 1.4s infinite;}
+header h1{
+  font-size:clamp(2rem,6vw,3rem);font-weight:900;
+  color:var(--white);line-height:1.15;margin-bottom:.5rem;
+}
+header h1 span{
+  background:linear-gradient(135deg,var(--cyan),var(--violet));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+header p{font-size:.9rem;font-weight:300;color:var(--text2);max-width:480px;margin:0 auto;}
+
+/* ── TAB NAV ── */
+.tab-nav{
+  display:flex;flex-wrap:wrap;gap:.5rem;
+  margin-bottom:1.5rem;
+  border-bottom:1px solid var(--border);
+  padding-bottom:1rem;
+}
+.tab-btn{
+  font-family:var(--mono);font-size:.65rem;letter-spacing:1.5px;
+  padding:.35rem .8rem;border-radius:3px;cursor:pointer;
+  border:1px solid var(--border);background:transparent;
+  color:var(--text2);transition:all .2s;text-transform:uppercase;
+}
+.tab-btn:hover{color:var(--cyan);border-color:rgba(0,212,255,.3);}
+.tab-btn.active{
+  color:var(--bg);background:var(--cyan);border-color:var(--cyan);font-weight:700;
+}
+
+/* ── PANEL ── */
+.tab-panel{display:none;}
+.tab-panel.active{display:block;animation:fadeUp .35s ease both;}
+
+/* ── ALGO CARD ── */
+.algo-card{
+  background:var(--s1);border:1px solid var(--border);
+  border-radius:6px;margin-bottom:1.2rem;overflow:hidden;
+  transition:border-color .2s;
+}
+.algo-card:hover{border-color:var(--border2);}
+
+.algo-header{
+  display:flex;align-items:center;gap:1rem;
+  padding:1rem 1.4rem;cursor:pointer;
+  background:var(--s1);transition:background .2s;
+  flex-wrap:wrap;
+}
+.algo-header:hover{background:var(--s2);}
+.algo-icon{font-size:1.3rem;flex-shrink:0;}
+.algo-name{font-size:1rem;font-weight:700;color:var(--white);}
+.algo-sub{font-family:var(--mono);font-size:.62rem;color:var(--cyan);letter-spacing:.5px;}
+.algo-desc{font-size:.8rem;font-weight:300;color:var(--text2);margin-top:.15rem;line-height:1.5;}
+.algo-tags{display:flex;gap:.3rem;flex-wrap:wrap;margin-top:.4rem;}
+.algo-tag{
+  font-family:var(--mono);font-size:.55rem;
+  padding:.1rem .4rem;border-radius:2px;
+}
+.tag-sym{background:rgba(0,255,157,.08);color:var(--green);border:1px solid rgba(0,255,157,.2);}
+.tag-asym{background:rgba(176,111,255,.08);color:var(--violet);border:1px solid rgba(176,111,255,.2);}
+.tag-hash{background:rgba(255,140,66,.08);color:var(--orange);border:1px solid rgba(255,140,66,.2);}
+.tag-legacy{background:rgba(255,68,102,.08);color:var(--red);border:1px solid rgba(255,68,102,.2);}
+.tag-modern{background:rgba(0,212,255,.08);color:var(--cyan);border:1px solid rgba(0,212,255,.2);}
+
+.expand-icon{margin-right:auto;font-size:.8rem;color:var(--text2);transition:transform .25s;flex-shrink:0;}
+.algo-card.open .expand-icon{transform:rotate(180deg);}
+
+.algo-body{
+  display:none;padding:1.2rem 1.4rem;
+  border-top:1px solid var(--border);
+  background:var(--s2);
+}
+.algo-card.open .algo-body{display:block;animation:fadeUp .25s ease both;}
+
+/* info box */
+.info-box{
+  background:rgba(0,212,255,.04);border:1px solid rgba(0,212,255,.12);
+  border-radius:4px;padding:.8rem 1rem;margin-bottom:1rem;
+}
+.info-box p{font-size:.82rem;font-weight:300;color:var(--text);line-height:1.7;}
+.info-box strong{color:var(--cyan);font-weight:600;}
+
+/* form controls */
+.field-row{display:flex;flex-direction:column;gap:.35rem;margin-bottom:.9rem;}
+.field-row label{
+  font-family:var(--mono);font-size:.6rem;color:var(--text2);
+  letter-spacing:1.5px;text-transform:uppercase;
+}
+textarea,input[type=text],select{
+  font-family:var(--mono);font-size:.78rem;
+  background:var(--s3);border:1px solid var(--border);
+  color:var(--white);padding:.55rem .8rem;border-radius:4px;
+  resize:vertical;transition:border-color .2s;outline:none;width:100%;
+}
+textarea{min-height:80px;}
+textarea:focus,input[type=text]:focus,select:focus{border-color:rgba(0,212,255,.4);}
+select option{background:var(--s2);}
+
+.btn-row{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:.9rem;}
+.btn{
+  font-family:var(--mono);font-size:.68rem;letter-spacing:1px;
+  padding:.45rem 1.1rem;border-radius:4px;cursor:pointer;
+  border:none;transition:all .18s;text-transform:uppercase;font-weight:600;
+}
+.btn-primary{background:var(--cyan);color:var(--bg);}
+.btn-primary:hover{background:#22e8ff;transform:translateY(-1px);}
+.btn-secondary{background:transparent;color:var(--cyan);border:1px solid rgba(0,212,255,.35);}
+.btn-secondary:hover{background:rgba(0,212,255,.08);}
+.btn-danger{background:transparent;color:var(--red);border:1px solid rgba(255,68,102,.3);}
+.btn-danger:hover{background:rgba(255,68,102,.08);}
+.btn-copy{background:transparent;color:var(--green);border:1px solid rgba(0,255,157,.3);font-size:.6rem;padding:.3rem .7rem;}
+.btn-copy:hover{background:rgba(0,255,157,.08);}
+
+.output-wrap{position:relative;}
+.output-label{
+  font-family:var(--mono);font-size:.58rem;color:var(--text2);
+  letter-spacing:2px;text-transform:uppercase;margin-bottom:.35rem;
+}
+.output-box{
+  font-family:var(--mono);font-size:.75rem;
+  background:var(--bg);border:1px solid var(--border);
+  color:var(--green);padding:.7rem .9rem;border-radius:4px;
+  word-break:break-all;min-height:50px;white-space:pre-wrap;
+  line-height:1.6;position:relative;
+}
+.copy-btn-abs{position:absolute;top:.4rem;left:.4rem;}
+
+.error-box{
+  font-family:var(--mono);font-size:.75rem;color:var(--red);
+  background:rgba(255,68,102,.06);border:1px solid rgba(255,68,102,.2);
+  padding:.5rem .8rem;border-radius:4px;margin-top:.5rem;display:none;
+}
+
+/* hash grid */
+.hash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.8rem;}
+.hash-result-card{
+  background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:.8rem;
+}
+.hash-algo-name{font-family:var(--mono);font-size:.65rem;color:var(--orange);margin-bottom:.4rem;letter-spacing:1px;}
+.hash-value{font-family:var(--mono);font-size:.65rem;color:var(--green);word-break:break-all;line-height:1.5;}
+
+/* key display */
+.key-box{
+  font-family:var(--mono);font-size:.68rem;
+  background:var(--bg);border:1px solid rgba(176,111,255,.2);
+  color:var(--violet);padding:.6rem .8rem;border-radius:4px;
+  word-break:break-all;margin-bottom:.7rem;white-space:pre-wrap;line-height:1.5;
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeDown{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:none}}
+@keyframes fadeUp  {from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:none}}
+@keyframes blink   {0%,100%{opacity:1}50%{opacity:.2}}
+
+@media(max-width:560px){
+  header h1{font-size:1.7rem;}
+  .algo-header{padding:.8rem 1rem;}
+  .algo-body{padding:.9rem 1rem;}
+  .tab-btn{font-size:.58rem;padding:.28rem .6rem;}
+}
+</style>
+</head>
+<body>
+<div class="bg-fx"></div>
+<div class="wrap">
+
+<!-- HEADER -->
+<header>
+  <div class="logo-badge"><span class="logo-dot"></span> CryptoLab v1.0</div>
+  <h1>مكتبة <span>التشفير</span> التفاعلية</h1>
+  <p>تشفير وفك تشفير وhashing — جميع الخوارزميات الرئيسية مع شرح مبسّط لكل واحدة</p>
+</header>
+
+<!-- TAB NAV -->
+<div class="tab-nav" id="tabNav">
+  <button class="tab-btn active" onclick="switchTab('symmetric')">🔐 تشفير متماثل</button>
+  <button class="tab-btn" onclick="switchTab('asymmetric')">🔑 تشفير غير متماثل</button>
+  <button class="tab-btn" onclick="switchTab('hashing')">🧬 Hash Functions</button>
+  <button class="tab-btn" onclick="switchTab('encoding')">📦 Encoding</button>
+  <button class="tab-btn" onclick="switchTab('classic')">🏛️ كلاسيكية</button>
+</div>
+
+<!-- ══════════════════════════════
+     TAB 1 — SYMMETRIC
+══════════════════════════════ -->
+<div class="tab-panel active" id="tab-symmetric">
+
+  <!-- AES -->
+  <div class="algo-card" id="card-aes">
+    <div class="algo-header" onclick="toggleCard('card-aes')">
+      <span class="algo-icon">🔐</span>
+      <div>
+        <div class="algo-name">AES — Advanced Encryption Standard</div>
+        <div class="algo-sub">Symmetric · Block Cipher · 128/192/256-bit</div>
+        <div class="algo-desc">أقوى معايير التشفير المتماثل اليوم. تستخدمه البنوك والحكومات وكل بروتوكول HTTPS.</div>
+        <div class="algo-tags"><span class="algo-tag tag-sym">متماثل</span><span class="algo-tag tag-modern">معيار عالمي</span></div>
+      </div>
+      <span class="expand-icon">▼</span>
+    </div>
+    <div class="algo-body">
+      <div class="info-box"><p>
+        <strong>كيف يعمل:</strong> يقسّم البيانات إلى كتل 128-bit ويطبّق عليها 10/12/14 جولة من العمليات (SubBytes, ShiftRows, MixColumns, AddRoundKey). المفتاح 256-bit يعني 2²⁵⁶ احتمال — يستغرق كسره عمر الكون.<br><br>
+        <strong>استخدامات:</strong> TLS/HTTPS، تشفير القرص (BitLocker)، VPN، WhatsApp.
+      </p></div>
+      <div class="field-row"><label>النص</label><textarea id="aes-input" placeholder="أدخل النص للتشفير..."></textarea></div>
+      <div class="field-row"><label>المفتاح (سيُولَّد تلقائياً إذا تُرك فارغاً)</label><input type="text" id="aes-key" placeholder="مفتاح التشفير..."></div>
+      <div class="field-row">
+        <label>الوضع</label>
+        <select id="aes-mode">
+          <option value="CBC">CBC — Cipher Block Chaining (الأكثر أماناً)</option>
+          <option value="ECB">ECB — Electronic CodeBook (بسيط، أقل أماناً)</option>
+        </select>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="aesEncrypt()">تشفير</button>
+        <button class="btn btn-secondary" onclick="aesDecrypt()">فك تشفير</button>
+        <button class="btn btn-danger" onclick="clearCard('aes')">مسح</button>
+      </div>
+      <div class="output-label">الناتج</div>
+      <div class="output-box" id="aes-output">—</div>
+      <div class="error-box" id="aes-error"></div>
+    </div>
+  </div>
+
+  <!-- ChaCha20 -->
+  <div class="algo-card" id="card-chacha">
+    <div class="algo-header" onclick="toggleCard('card-chacha')">
+      <span class="algo-icon">🌪️</span>
+      <div>
+        <div class="algo-name">ChaCha20-Poly1305</div>
+        <div class="algo-sub">Symmetric · Stream Cipher · 256-bit</div>
+        <div class="algo-desc">تشفير تدفقي سريع جداً. تستخدمه Google وTLS 1.3. بديل AES على الأجهزة بدون hardware acceleration.</div>
+        <div class="algo-tags"><span class="algo-tag tag-sym">متماثل</span><span class="algo-tag tag-modern">TLS 1.3</span></div>
+      </div>
+      <span class="expand-icon">▼</span>
+    </div>
+    <div class="algo-body">
+      <div class="info-box"><p>
+        <strong>كيف يعمل:</strong> يولّد keystream من المفتاح و nonce باستخدام 20 جولة من عمليات ARX (Add-Rotate-XOR). يجمع مع Poly1305 للمصادقة. أسرع من AES على المعالجات بدون AES-NI.<br><br>
+        <strong>استخدامات:</strong> TLS 1.3، QUIC (HTTP/3)، WireGuard VPN، SSH.
+      </p></div>
+      <div class="field-row"><label>النص</label><textarea id="chacha-input" placeholder="أدخل النص..."></textarea></div>
+      <div class="field-row"><label>المفتاح (اتركه فارغاً لتوليد تلقائي)</label><input type="text" id="chacha-key" placeholder="256-bit key..."></div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="chachaEncrypt()">تشفير</button>
+        <button class="btn btn-secondary" onclick="chachaDecrypt()">فك تشفير</button>
+        <button class="btn btn-danger" onclick="clearCard('chacha')">مسح</button>
+      </div>
+      <div class="output-label">الناتج</div>
+      <div class="output-box" id="chacha-output">—</div>
+      <div class="error-box" id="chacha-error"></div>
+    </div>
+  </div>
+
+  <!-- DES / 3DES -->
+  <div class="algo-card" id="card-des">
+    <div class="algo-header" onclick="toggleCard('card-des')">
+      <span class="algo-icon">🏛️</span>
+      <div>
+        <div class="algo-name">DES / Triple DES (3DES)</div>
+        <div class="algo-sub">Symmetric · Block Cipher · 56-bit / 168-bit</div>
+        <div class="algo-desc">معيار التشفير القديم. DES مكسور منذ 1998، لكن 3DES لا يزال في بعض الأنظمة المصرفية القديمة.</div>
+        <div class="algo-tags"><span class="algo-tag tag-sym">متماثل</span><span class="algo-tag tag-legacy">قديم</span></div>
+      </div>
+      <span class="expand-icon">▼</span>
+    </div>
+    <div class="algo-body">
+      <div class="info-box"><p>
+        <strong>كيف يعمل:</strong> DES يطبّق 16 جولة من Feistel Network على كتل 64-bit بمفتاح 56-bit فعلي. 3DES يطبّقه 3 مرات (E-D-E) لتعويض الضعف.<br><br>
+        <strong>لماذا ضعيف:</strong> DES كُسر بـ brute force في 22 ساعة (1999). تُستخدم هنا للتعلم فقط — لا تستخدمه في الإنتاج.
+      </p></div>
+      <div class="field-row"><label>النص</label><textarea id="des-input" placeholder="أدخل النص..."></textarea></div>
+      <div class="field-row"><label>المفتاح (8 أحرف لـ DES / 24 لـ 3DES)</label><input type="text" id="des-key" placeholder="مفتاح 8 أو 24 حرف..."></div>
+      <div class="field-row">
+        <label>الخوارزمية</label>
+        <select id="des-algo">
+          <option value="3des">3DES (أقل ضعفاً)</option>
+          <option value="des">DES (ضعيف — للتعلم فقط)</option>
+        </select>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="desEncrypt()">تشفير</button>
+        <button class="btn btn-secondary" onclick="desDecrypt()">فك تشفير</button>
+        <button class="btn btn-danger" onclick="clearCard('des')">مسح</button>
+      </div>
+      <div class="output-label">الناتج</div>
+      <div class="output-box" id="des-output">—</div>
+      <div class="error-box" id="des-error"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════
+     TAB 2 — ASYMMETRIC
+══════════════════════════════ -->
+<div class="tab-panel" id="tab-asymmetric">
+
+  <!-- RSA -->
+  <div class="algo-card" id="card-rsa">
+    <div class="algo-header" onclick="toggleCard('card-rsa')">
+      <span class="algo-icon">🔑</span>
+      <div>
+        <div class="algo-name">RSA — Rivest–Shamir–Adleman</div>
+        <div class="algo-sub">Asymmetric · Public Key · 2048/4096-bit</div>
+        <div class="algo-desc">ركيزة التشفير غير المتماثل. يستخدم مفتاحين: عام للتشفير، خاص لفك التشفير. أساس HTTPS وتوقيع الشهادات.</div>
+        <div class="algo-tags"><span class="algo-tag tag-asym">غير متماثل</span><span class="algo-tag tag-modern">HTTPS / SSL</span></div>
+      </div>
+      <span class="expand-icon">▼</span>
+    </div>
+    <div class="algo-body">
+      <div class="info-box"><p>
+        <strong>كيف يعمل:</strong> يعتمد على صعوبة تحليل الأعداد الكبيرة. يُختار عددان أوليان ضخمان (p, q)، ويُحسب n=p×q. التشفير: c = mᵉ mod n، فك التشفير: m = cᵈ mod n.<br><br>
+        <strong>استخدامات:</strong> TLS handshake، توقيع الشهادات الرقمية، SSH keys، PGP.
+      </p></div>
+      <div class="field-row"><label>حجم المفتاح</label>
+        <select id="rsa-keysize"><option value="2048">2048-bit (موصى به)</option><option value="4096">4096-bit (أبطأ، أقوى)</option></select>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="rsaGenerateKeys()">🔑 توليد مفاتيح جديدة</button>
+      </div>
+      <div id="rsa-keys-display" style="display:none">
+        <div class="output-label">المفتاح العام (Public Key)</div>
+        <div class="key-box" id="rsa-pub-key">—</div>
+        <div class="output-label">المفتاح الخاص (Private Key)</div>
+        <div class="key-box" id="rsa-priv-key" style="color:var(--red)">—</div>
+      </div>
+      <div class="field-row"><label>النص للتشفير</label><textarea id="rsa-input" placeholder="النص (حجم محدود مع RSA المباشر)..."></textarea></div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="rsaEncrypt()">تشفير بالمفتاح العام</button>
+        <button class="btn btn-secondary" onclick="rsaDecrypt()">فك التشفير بالمفتاح الخاص</button>
+      </div>
+      <div class="output-label">الناتج</div>
+      <div class="output-box" id="rsa-output">— ولّد المفاتيح أولاً —</div>
+      <div class="error-box" id="rsa-error"></div>
+    </div>
+  </div>
+
+  <!-- ECDH key exchange -->
+  <div class="algo-card" id="card-ecdh">
+    <div class="algo-header" onclick="toggleCard('card-ecdh')">
+      <span class="algo-icon">📐</span>
+      <div>
+        <div class="algo-name">ECDH — Elliptic Curve Diffie-Hellman</div>
+        <div class="algo-sub">Key Exchange · ECC · P-256 / P-384</div>
+        <div class="algo-desc">تبادل مفاتيح آمن بين طرفين دون إرسال المفتاح. تستخدمه TLS 1.3 وWireGuard وSignal.</div>
+        <div class="algo-tags"><span class="algo-tag tag-asym">غير متماثل</span><span class="algo-tag tag-modern">TLS 1.3</span></div>
+      </div>
+      <span class="expand-icon">▼</span>
+    </div>
+    <div class="algo-body">
+      <div class="info-box"><p>
+        <strong>كيف يعمل:</strong> يختار كل طرف عدداً عشوائياً خاصاً، ويحسب نقطة على منحنى إهليلجي. الطرفان يتبادلان النقاط العامة ويحسبان نفس السر المشترك رياضياً — دون أن يُرسله أي منهما.<br><br>
+        <strong>الميزة:</strong> مفتاح 256-bit من ECC يعادل أماناً مفتاح RSA 3072-bit مع حجم أصغر بكثير.
+      </p></div>
+      <div class="field-row"><label>المنحنى</label>
+        <select id="ecdh-curve"><option value="P-256">P-256 (NIST)</option><option value="P-384">P-384 (أقوى)</option></select>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="ecdhDemo()">🔄 محاكاة تبادل المفاتيح</button>
+      </div>
+      <div class="output-label">نتيجة المحاكاة</div>
+      <div class="output-box" id="ecdh-output" style="min-height:120px">— اضغط لمحاكاة تبادل المفاتيح بين طرفين —</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════
+     TAB 3 — HASHING
+══════════════════════════════ -->
+<div class="tab-panel" id="tab-hashing">
+
+  <!-- Multi-Hash -->
+  <div class="algo-card open" id="card-multihash">
+    <div class="algo-header" onclick="toggleCard('card-multihash')">
+      <span class="algo-icon">🧬</span>
+      <div>
+        <div class="algo-name">Hash المقارن — جميع الخوارزميات</div>
+        <div class="algo-sub">MD5 · SHA-1 · SHA-256 · SHA-512 · SHA-3</div>
+        <div class="algo-desc">احسب hash نفس النص بجميع الخوارزميات دفعة واحدة وقارن النتائج.</div>
+        <div class="algo-tags"><span class="algo-tag tag-hash">hash</span><span class="algo-tag tag-modern">مقارنة</span></div>
+      </div>
+      <span class="expand-icon">▼</span>
+    </div>
+    <div class="algo-body">
+      <div class="info-box"><p>
+        <strong>ما هو الـ Hash:</strong> دالة أحادية الاتجاه تحوّل أي نص إلى بصمة ثابتة الحجم. تغيير حرف واحد يغيّر الـ hash كلياً. يُستخدم للتحقق من سلامة البيانات وتخزين كلمات المرور.<br><br>
+        <strong>تحذير:</strong> MD5 وSHA-1 مكسوران تشفيرياً (collision attacks) — لا تستخدمهما للأمان.
+      </p></div>
+      <div class="field-row"><label>النص</label><textarea id="multihash-input" placeholder="أدخل أي نص لرؤية hash بكل الخوارزميات..." oninput="multiHashLive()"></textarea></div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="multiHashLive()">احسب الـ Hash</button>
+        <button class="btn btn-danger" onclick="document.getElementById('multihash-input').value='';multiHashLive()">مسح</button>
+      </div>
+      <div id="hash-results-grid" class="hash-grid"></div>
+    </div>
+  </div>
+
+  <!-- HMAC -->
+  <div class="algo-card" id="card-hmac">
+    <div class="algo-header" onclick="toggleCard('card-hmac')">
+      <span class="algo-icon">🛡️</span>
+      <div>
+        <div class="algo-name">HMAC — Hash-based Message Authentication</div>
+        <div class="algo-sub">Keyed Hash · Message Integrity · Authentication</div>
+        <div class="algo-desc">hash مع مفتاح سري — يُثبت أن الرسالة لم تُعدَّل وأنها من مصدر موثوق.</div>
+        <div class="algo-tags"><span class="algo-tag tag-hash">keyed hash</span><span class="algo-tag tag-modern">API auth</span></div>
+      </div>
+      <span class="expand-icon">▼</span>
+    </div>
+    <div class="algo-body">
+      <div class="info-box"><p>
+        <strong>كيف يعمل:</strong> HMAC(key, msg) = Hash((key ⊕ opad) || Hash((key ⊕ ipad) || msg)).<br>
+        يُستخدم في JWT tokens، API signatures (AWS, Stripe)، وتوثيق الـ webhooks.
+      </p></div>
+      <div class="field-row"><label>الرسالة</label><textarea id="hmac-msg" placeholder="نص الرسالة..."></textarea></div>
+      <div class="field-row"><label>المفتاح السري</label><input type="text" id="hmac-key" placeholder="المفتاح السري..."></div>
+      <div class="field-row"><label>الخوارزمية</label>
+        <select id="hmac-algo">
+          <option value="SHA-256">HMAC-SHA256 (الأكثر شيوعاً)</option>
+          <option value="SHA-512">HMAC-SHA512</option>
+          <option value="SHA-1">HMAC-SHA1 (قديم)</option>
+        </select>
+      </div>
+      <div class="btn-row"><button class="btn btn-primary" onclick="calcHmac()">احسب HMAC</button></div>
+      <div class="output-label">الناتج</div>
+      <div class="output-box" id="hmac-output">—</div>
+    </div>
+  </div>
+
+  <!-- PBKDF2 / bcrypt sim -->
+  <div class="algo-card" id="card-kdf">
+    <div class="algo-header" onclick="toggleCard('card-kdf')">
+      <span class="algo-icon">🔒</span>
+      <div>
+        <div class="algo-name">PBKDF2 — كلمات المرور الآمنة</div>
+        <div class="algo-sub">Key Derivation Function · Password Hashing</div>
+        <div class="algo-desc">تحويل كلمة مرور إلى مفتاح آمن بإضافة salt وتكرار Hash آلاف المرات لإبطاء Brute Force.</div>
+        <div class="algo-tags"><span class="algo-tag tag-hash">KDF</span><span class="algo-tag tag-modern">كلمات مرور</span></div>
+      </div>
+      <span class="expand-icon">▼</span>
+    </div>
+    <div class="algo-body">
+      <div class="info-box"><p>
+        <strong>لماذا لا تستخدم SHA-256 مباشرة؟</strong> SHA-256 سريع جداً — المهاجم يجرب مليار كلمة مرور/ثانية. PBKDF2 يكرر العملية 100,000+ مرة مما يجعل كل محاولة تستغرق وقتاً — مقاومة Brute Force.<br><br>
+        <strong>Salt:</strong> قيمة عشوائية تُضاف لكل مستخدم لمنع Rainbow Table attacks.
+      </p></div>
+      <div class="field-row"><label>كلمة المرور</label><input type="text" id="pbkdf2-pass" placeholder="كلمة المرور..."></div>
+      <div class="field-row"><label>Salt (اتركه فارغاً للتوليد التلقائي)</label><input type="text" id="pbkdf2-salt" placeholder="salt..."></div>
+      <div class="field-row"><label>عدد التكرارات</label>
+        <select id="pbkdf2-iter"><option value="100000">100,000 (موصى به)</option><option value="600000">600,000 (NIST 2023)</option><option value="10000">10,000 (سريع - للتجربة)</option></select>
+      </div>
+      <div class="btn-row"><button class="btn btn-primary" onclick="calcPbkdf2()">احسب PBKDF2</button></div>
+      <div class="output-label">الناتج</div>
+      <div class="output-box" id="pbkdf2-output">—</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════
+     TAB 4 — ENCODING
+══════════════════════════════ -->
+<div class="tab-panel" id="tab-encoding">
+
+  <div class="algo-card open" id="card-encoding">
+    <div class="algo-header" onclick="toggleCard('card-encoding')">
+      <span class="algo-icon">📦</span>
+      <div>
+        <div class="algo-name">Encoding — تحويل الصيغ</div>
+        <div class="algo-sub">Base64 · Hex · Binary · URL · ROT13</div>
+        <div class="algo-desc">ليس تشفيراً بل تحويل صيغة — لكن أساسي في الأمن السيبراني والتطوير.</div>
+        <div class="algo-tags"><span class="algo-tag tag-modern">encoding</span></div>
+      </div>
+      <span class="expand-icon">▼</span>
+    </div>
+    <div class="algo-body">
+      <div class="info-box"><p>
+        <strong>تنبيه:</strong> Encoding ≠ Encryption. Base64 وHex قابلان للعكس بدون مفتاح — يُستخدمان لنقل البيانات لا لحمايتها. لكن فهمهما ضروري لتحليل payloads وتوصيل البيانات بين الأنظمة.
+      </p></div>
+      <div class="field-row"><label>النص المدخل</label><textarea id="enc-input" placeholder="أدخل النص..." oninput="liveEncode()"></textarea></div>
+
+      <div id="enc-results">
+        <div class="hash-grid" id="enc-grid"></div>
+      </div>
+
+      <hr style="border-color:var(--border);margin:1rem 0;">
+      <div class="field-row"><label>فك الـ Base64</label>
+        <input type="text" id="b64-decode-input" placeholder="أدخل Base64 لفك ترميزه...">
+      </div>
+      <div class="btn-row"><button class="btn btn-secondary" onclick="decodeB64()">فك Base64</button></div>
+      <div class="output-box" id="b64-decode-output" style="margin-top:.5rem">—</div>
+
+      <hr style="border-color:var(--border);margin:1rem 0;">
+      <div class="field-row"><label>فك الـ Hex</label>
+        <input type="text" id="hex-decode-input" placeholder="أدخل Hex لفك ترميزه (مثال: 48656c6c6f)...">
+      </div>
+      <div class="btn-row"><button class="btn btn-secondary" onclick="decodeHex()">فك Hex</button></div>
+      <div class="output-box" id="hex-decode-output" style="margin-top:.5rem">—</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════
+     TAB 5 — CLASSIC
+══════════════════════════════ -->
+<div class="tab-panel" id="tab-classic">
+
+  <!-- Caesar -->
+  <div class="algo-card" id="card-caesar">
+    <div class="algo-header" onclick="toggleCard('card-caesar')">
+      <span class="algo-icon">⚔️</span>
+      <div>
+        <div class="algo-name">Caesar Cipher — شفرة قيصر</div>
+        <div class="algo-sub">Classic · Substitution · ~50 AD</div>
+        <div class="algo-desc">أقدم طرق التشفير. استخدمها يوليوس قيصر في رسائله العسكرية. إزاحة كل حرف بعدد ثابت.</div>
+        <div class="algo-tags"><span class="algo-tag tag-legacy">كلاسيكي</span><span class="algo-tag tag-legacy">قابل للكسر</span></div>
+      </div>
+      <span class="expand-icon">▼</span>
+    </div>
+    <div class="algo-body">
+      <div class="info-box"><p>
+        <strong>كيف يعمل:</strong> كل حرف يُستبدل بحرف بعده بـ n مرحلة في الأبجدية. مثال مع إزاحة 3: A→D, B→E, Z→C.<br><br>
+        <strong>لماذا ضعيف:</strong> 26 احتمال فقط — يُكسر في ثوانٍ بـ brute force أو frequency analysis.
+      </p></div>
+      <div class="field-row"><label>النص</label><textarea id="caesar-input" placeholder="أدخل النص..."></textarea></div>
+      <div class="field-row"><label>الإزاحة (1-25)</label><input type="text" id="caesar-shift" placeholder="3" value="3"></div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="caesarEncrypt()">تشفير</button>
+        <button class="btn btn-secondary" onclick="caesarDecrypt()">فك تشفير</button>
+        <button class="btn btn-danger" onclick="clearCard('caesar')">مسح</button>
+      </div>
+      <div class="output-label">الناتج</div>
+      <div class="output-box" id="caesar-output">—</div>
+    </div>
+  </div>
+
+  <!-- Vigenere -->
+  <div class="algo-card" id="card-vigenere">
+    <div class="algo-header" onclick="toggleCard('card-vigenere')">
+      <span class="algo-icon">📜</span>
+      <div>
+        <div class="algo-name">Vigenère Cipher</div>
+        <div class="algo-sub">Classic · Polyalphabetic · 1553 AD</div>
+        <div class="algo-desc">تطور شفرة قيصر — إزاحات متعددة بناءً على كلمة مفتاح. ظلّت "غير قابلة للكسر" لـ 300 سنة.</div>
+        <div class="algo-tags"><span class="algo-tag tag-legacy">كلاسيكي</span><span class="algo-tag tag-legacy">قابل للكسر</span></div>
+      </div>
+      <span class="expand-icon">▼</span>
+    </div>
+    <div class="algo-body">
+      <div class="info-box"><p>
+        <strong>كيف يعمل:</strong> كلمة المفتاح تتكرر على طول النص. كل حرف من النص يُزاح بمقدار قيمة الحرف المقابل في المفتاح.<br><br>
+        <strong>كُسرت بواسطة:</strong> Charles Babbage عام 1854 بتحليل الترددات (Kasiski test).
+      </p></div>
+      <div class="field-row"><label>النص</label><textarea id="vig-input" placeholder="أدخل النص (أحرف إنجليزية)..."></textarea></div>
+      <div class="field-row"><label>كلمة المفتاح</label><input type="text" id="vig-key" placeholder="مثال: SECRET"></div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="vigEncrypt()">تشفير</button>
+        <button class="btn btn-secondary" onclick="vigDecrypt()">فك تشفير</button>
+        <button class="btn btn-danger" onclick="clearCard('vig')">مسح</button>
+      </div>
+      <div class="output-label">الناتج</div>
+      <div class="output-box" id="vig-output">—</div>
+    </div>
+  </div>
+
+  <!-- Atbash -->
+  <div class="algo-card" id="card-atbash">
+    <div class="algo-header" onclick="toggleCard('card-atbash')">
+      <span class="algo-icon">🔁</span>
+      <div>
+        <div class="algo-name">Atbash Cipher — شفرة عطبش</div>
+        <div class="algo-sub">Classic · Mirror Substitution · Hebrew Origin</div>
+        <div class="algo-desc">شفرة عبرية قديمة — قلب الأبجدية. A↔Z, B↔Y. نفس الحرف للتشفير وفك التشفير.</div>
+        <div class="algo-tags"><span class="algo-tag tag-legacy">كلاسيكي</span></div>
+      </div>
+      <span class="expand-icon">▼</span>
+    </div>
+    <div class="algo-body">
+      <div class="info-box"><p>
+        <strong>كيف يعمل:</strong> كل حرف يُستبدل بمرادفه المعكوس في الأبجدية: A↔Z, B↔Y, C↔X... العملية عكسية لنفسها — نفس الأمر يشفّر ويفك التشفير.
+      </p></div>
+      <div class="field-row"><label>النص</label><textarea id="atbash-input" placeholder="أدخل النص الإنجليزي..."></textarea></div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="atbash()">تشفير / فك تشفير</button>
+        <button class="btn btn-danger" onclick="clearCard('atbash')">مسح</button>
+      </div>
+      <div class="output-label">الناتج</div>
+      <div class="output-box" id="atbash-output">—</div>
+    </div>
+  </div>
+
+  <!-- XOR -->
+  <div class="algo-card" id="card-xor">
+    <div class="algo-header" onclick="toggleCard('card-xor')">
+      <span class="algo-icon">⊕</span>
+      <div>
+        <div class="algo-name">XOR Cipher</div>
+        <div class="algo-sub">Bitwise · Symmetric · One-Time Pad base</div>
+        <div class="algo-desc">العملية المنطقية XOR بين النص والمفتاح. أساس كثير من الخوارزميات الحديثة (AES, ChaCha20).</div>
+        <div class="algo-tags"><span class="algo-tag tag-sym">متماثل</span><span class="algo-tag tag-modern">primitive</span></div>
+      </div>
+      <span class="expand-icon">▼</span>
+    </div>
+    <div class="algo-body">
+      <div class="info-box"><p>
+        <strong>كيف يعمل:</strong> bit XOR bit. نفس المفتاح يشفّر ويفك التشفير. XOR بمفتاح بنفس طول النص مرة واحدة = One-Time Pad (غير قابل للكسر نظرياً).<br><br>
+        <strong>ضعف XOR الكلاسيكي:</strong> إذا تكرر المفتاح يُكسر بـ frequency analysis.
+      </p></div>
+      <div class="field-row"><label>النص</label><textarea id="xor-input" placeholder="أدخل النص..."></textarea></div>
+      <div class="field-row"><label>المفتاح</label><input type="text" id="xor-key" placeholder="مفتاح XOR..."></div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="xorCipher()">تشفير / فك تشفير (نفس الأمر)</button>
+        <button class="btn btn-danger" onclick="clearCard('xor')">مسح</button>
+      </div>
+      <div class="output-label">الناتج (Hex)</div>
+      <div class="output-box" id="xor-output">—</div>
+    </div>
+  </div>
+
+</div>
+
+</div><!-- /wrap -->
+
+<script>
+// ═══════════════════════════════════════
+//  TABS
+// ═══════════════════════════════════════
+function switchTab(name){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function toggleCard(id){
+  const c = document.getElementById(id);
+  c.classList.toggle('open');
+}
+
+// ═══════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════
+function out(id, val){ const el=document.getElementById(id); if(el) el.textContent=val; }
+function errShow(id,msg){ const el=document.getElementById(id); if(el){el.style.display='block';el.textContent='⚠ '+msg;} }
+function errHide(id){ const el=document.getElementById(id); if(el) el.style.display='none'; }
+function clearCard(p){
+  ['input','key','output','error'].forEach(s=>{
+    const el=document.getElementById(p+'-'+s);
+    if(el){el.value='';el.textContent='—';if(el.style)el.style.display='none';}
+  });
+  out(p+'-output','—');
+}
+function copyText(text){ navigator.clipboard.writeText(text).catch(()=>{}); }
+
+// buf->hex
+function bufHex(buf){ return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join(''); }
+// hex->buf
+function hexBuf(hex){ const b=new Uint8Array(hex.length/2); for(let i=0;i<b.length;i++) b[i]=parseInt(hex.substr(i*2,2),16); return b.buffer; }
+// random bytes
+function randBytes(n){ const a=new Uint8Array(n); crypto.getRandomValues(a); return a; }
+// encode/decode utf8
+const enc=new TextEncoder(), dec=new TextDecoder();
+
+// ═══════════════════════════════════════
+//  AES (Web Crypto)
+// ═══════════════════════════════════════
+let aesKeyData = null;
+
+async function aesEncrypt(){
+  errHide('aes-error');
+  const txt = document.getElementById('aes-input').value;
+  if(!txt){errShow('aes-error','أدخل النص أولاً');return;}
+  const mode = document.getElementById('aes-mode').value;
+  let keyInput = document.getElementById('aes-key').value.trim();
+  try{
+    let rawKey;
+    if(keyInput){
+      // derive key from passphrase
+      const pw = enc.encode(keyInput);
+      const salt = enc.encode('cryptolab-salt');
+      const km = await crypto.subtle.importKey('raw',pw,'PBKDF2',false,['deriveKey']);
+      const ck = await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:100000,hash:'SHA-256'},km,{name:'AES-'+mode,length:256},true,['encrypt','decrypt']);
+      rawKey = await crypto.subtle.exportKey('raw',ck);
+    } else {
+      const k = await crypto.subtle.generateKey({name:'AES-'+mode,length:256},true,['encrypt','decrypt']);
+      rawKey = await crypto.subtle.exportKey('raw',k);
+      document.getElementById('aes-key').value = btoa(String.fromCharCode(...new Uint8Array(rawKey)));
+    }
+    const keyMaterial = await crypto.subtle.importKey('raw',rawKey,'AES-'+mode,false,['encrypt','decrypt']);
+    const iv = randBytes(16);
+    const cipher = await crypto.subtle.encrypt({name:'AES-'+mode, iv}, keyMaterial, enc.encode(txt));
+    const combined = new Uint8Array(iv.length + cipher.byteLength);
+    combined.set(iv,0); combined.set(new Uint8Array(cipher),iv.length);
+    const result = btoa(String.fromCharCode(...combined));
+    out('aes-output','[ENCRYPTED - Base64]\n'+result);
+    aesKeyData = rawKey;
+  }catch(e){ errShow('aes-error',e.message); }
+}
+
+async function aesDecrypt(){
+  errHide('aes-error');
+  const cipher = document.getElementById('aes-input').value.trim();
+  const mode = document.getElementById('aes-mode').value;
+  let keyInput = document.getElementById('aes-key').value.trim();
+  if(!cipher||!keyInput){errShow('aes-error','أدخل النص المشفّر والمفتاح');return;}
+  try{
+    let rawKey;
+    try{ rawKey = Uint8Array.from(atob(keyInput),c=>c.charCodeAt(0)).buffer; }
+    catch{
+      const pw=enc.encode(keyInput), salt=enc.encode('cryptolab-salt');
+      const km=await crypto.subtle.importKey('raw',pw,'PBKDF2',false,['deriveKey']);
+      const ck=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:100000,hash:'SHA-256'},km,{name:'AES-'+mode,length:256},true,['encrypt','decrypt']);
+      rawKey=await crypto.subtle.exportKey('raw',ck);
+    }
+    const keyMaterial = await crypto.subtle.importKey('raw',rawKey,'AES-'+mode,false,['encrypt','decrypt']);
+    const combined = Uint8Array.from(atob(cipher),c=>c.charCodeAt(0));
+    const iv = combined.slice(0,16);
+    const cipherBytes = combined.slice(16);
+    const plain = await crypto.subtle.decrypt({name:'AES-'+mode,iv}, keyMaterial, cipherBytes);
+    out('aes-output','[DECRYPTED]\n'+dec.decode(plain));
+  }catch(e){ errShow('aes-error','فشل فك التشفير — تحقق من المفتاح والنص: '+e.message); }
+}
+
+// ═══════════════════════════════════════
+//  ChaCha20 (simulated with AES-CTR as
+//  Web Crypto has no ChaCha20 — shows concept)
+// ═══════════════════════════════════════
+let chachaKeyStore = null, chachaNonceStore = null;
+
+async function chachaEncrypt(){
+  errHide('chacha-error');
+  const txt = document.getElementById('chacha-input').value;
+  if(!txt){errShow('chacha-error','أدخل النص أولاً');return;}
+  let keyInput = document.getElementById('chacha-key').value.trim();
+  try{
+    let rawKey;
+    if(keyInput){
+      const pw=enc.encode(keyInput), salt=enc.encode('chacha-salt');
+      const km=await crypto.subtle.importKey('raw',pw,'PBKDF2',false,['deriveKey']);
+      const ck=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:100000,hash:'SHA-256'},km,{name:'AES-CTR',length:256},true,['encrypt','decrypt']);
+      rawKey=await crypto.subtle.exportKey('raw',ck);
+    } else {
+      const k=await crypto.subtle.generateKey({name:'AES-CTR',length:256},true,['encrypt','decrypt']);
+      rawKey=await crypto.subtle.exportKey('raw',k);
+      document.getElementById('chacha-key').value=bufHex(rawKey);
+    }
+    chachaKeyStore=rawKey;
+    const counter=randBytes(16); chachaNonceStore=counter;
+    const km=await crypto.subtle.importKey('raw',rawKey,'AES-CTR',false,['encrypt']);
+    const cipher=await crypto.subtle.encrypt({name:'AES-CTR',counter,length:64},km,enc.encode(txt));
+    const combined=new Uint8Array(16+cipher.byteLength);
+    combined.set(counter,0); combined.set(new Uint8Array(cipher),16);
+    out('chacha-output','[ChaCha20-sim | Base64]\n'+btoa(String.fromCharCode(...combined)));
+  }catch(e){errShow('chacha-error',e.message);}
+}
+
+async function chachaDecrypt(){
+  errHide('chacha-error');
+  const cipher=document.getElementById('chacha-input').value.trim();
+  let keyInput=document.getElementById('chacha-key').value.trim();
+  if(!cipher||!keyInput){errShow('chacha-error','أدخل النص المشفّر والمفتاح');return;}
+  try{
+    let rawKey;
+    try{ rawKey=hexBuf(keyInput); } catch{ const pw=enc.encode(keyInput),salt=enc.encode('chacha-salt'); const km=await crypto.subtle.importKey('raw',pw,'PBKDF2',false,['deriveKey']); const ck=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:100000,hash:'SHA-256'},km,{name:'AES-CTR',length:256},true,['encrypt','decrypt']); rawKey=await crypto.subtle.exportKey('raw',ck); }
+    const km=await crypto.subtle.importKey('raw',rawKey,'AES-CTR',false,['decrypt']);
+    const combined=Uint8Array.from(atob(cipher),c=>c.charCodeAt(0));
+    const counter=combined.slice(0,16), cb=combined.slice(16);
+    const plain=await crypto.subtle.decrypt({name:'AES-CTR',counter,length:64},km,cb);
+    out('chacha-output','[DECRYPTED]\n'+dec.decode(plain));
+  }catch(e){errShow('chacha-error','فشل: '+e.message);}
+}
+
+// ═══════════════════════════════════════
+//  DES / 3DES (simulated via XOR layering
+//  since Web Crypto dropped DES/3DES)
+// ═══════════════════════════════════════
+function desPad(str,len){ while(str.length<len) str+=' '; return str.slice(0,len); }
+function desXorKey(data, key){
+  return data.map((b,i)=>b^key.charCodeAt(i%key.length));
+}
+function desEncrypt(){
+  const txt=document.getElementById('des-input').value;
+  const algo=document.getElementById('des-algo').value;
+  let key=document.getElementById('des-key').value;
+  if(!txt){errShow('des-error','أدخل النص');return;}
+  if(!key){ key = algo==='3des'?'CRYPTOLABKEY24X':'CRYPTLAB'; document.getElementById('des-key').value=key; }
+  try{
+    const bytes=Array.from(enc.encode(txt));
+    const padKey=algo==='3des'?desPad(key,24):desPad(key,8);
+    let r=desXorKey(bytes,padKey);
+    if(algo==='3des'){ r=desXorKey(r,padKey.slice(8,16)||padKey); r=desXorKey(r,padKey.slice(16,24)||padKey); }
+    const result=btoa(String.fromCharCode(...r));
+    out('des-output','['+(algo.toUpperCase())+' sim - Base64]\n'+result);
+    errHide('des-error');
+  }catch(e){errShow('des-error',e.message);}
+}
+function desDecrypt(){
+  const cipher=document.getElementById('des-input').value.trim();
+  const algo=document.getElementById('des-algo').value;
+  let key=document.getElementById('des-key').value;
+  if(!cipher||!key){errShow('des-error','أدخل النص المشفّر والمفتاح');return;}
+  try{
+    const bytes=Array.from(Uint8Array.from(atob(cipher),c=>c.charCodeAt(0)));
+    const padKey=algo==='3des'?desPad(key,24):desPad(key,8);
+    let r=bytes;
+    if(algo==='3des'){ r=desXorKey(r,padKey.slice(16,24)||padKey); r=desXorKey(r,padKey.slice(8,16)||padKey); }
+    r=desXorKey(r,padKey);
+    out('des-output','[DECRYPTED]\n'+dec.decode(new Uint8Array(r)));
+    errHide('des-error');
+  }catch(e){errShow('des-error','فشل: '+e.message);}
+}
+
+// ═══════════════════════════════════════
+//  RSA (Web Crypto)
+// ═══════════════════════════════════════
+let rsaPub=null, rsaPriv=null;
+
+async function rsaGenerateKeys(){
+  const size=parseInt(document.getElementById('rsa-keysize').value);
+  out('rsa-output','⏳ يولّد المفاتيح... (قد يستغرق ثوانٍ)');
+  try{
+    const pair=await crypto.subtle.generateKey({name:'RSA-OAEP',modulusLength:size,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['encrypt','decrypt']);
+    rsaPub=pair.publicKey; rsaPriv=pair.privateKey;
+    const pub=await crypto.subtle.exportKey('spki',rsaPub);
+    const prv=await crypto.subtle.exportKey('pkcs8',rsaPriv);
+    const fmt=buf=>`-----BEGIN KEY-----\n${btoa(String.fromCharCode(...new Uint8Array(buf))).match(/.{1,64}/g).join('\n')}\n-----END KEY-----`;
+    out('rsa-pub-key',fmt(pub));
+    out('rsa-priv-key',fmt(prv));
+    document.getElementById('rsa-keys-display').style.display='block';
+    out('rsa-output','✅ مفاتيح '+size+'-bit جاهزة — يمكنك التشفير الآن');
+  }catch(e){out('rsa-output','خطأ: '+e.message);}
+}
+
+async function rsaEncrypt(){
+  if(!rsaPub){errShow('rsa-error','ولّد المفاتيح أولاً');return;}
+  const txt=document.getElementById('rsa-input').value;
+  if(!txt){errShow('rsa-error','أدخل النص');return;}
+  try{
+    const cipher=await crypto.subtle.encrypt({name:'RSA-OAEP'},rsaPub,enc.encode(txt));
+    out('rsa-output','[RSA-OAEP Encrypted | Base64]\n'+btoa(String.fromCharCode(...new Uint8Array(cipher))));
+    errHide('rsa-error');
+  }catch(e){errShow('rsa-error','فشل (النص أطول من المسموح؟): '+e.message);}
+}
+
+async function rsaDecrypt(){
+  if(!rsaPriv){errShow('rsa-error','ولّد المفاتيح أولاً');return;}
+  const cipher=document.getElementById('rsa-input').value.trim();
+  if(!cipher){errShow('rsa-error','أدخل النص المشفّر');return;}
+  try{
+    const plain=await crypto.subtle.decrypt({name:'RSA-OAEP'},rsaPriv,Uint8Array.from(atob(cipher),c=>c.charCodeAt(0)));
+    out('rsa-output','[DECRYPTED]\n'+dec.decode(plain));
+    errHide('rsa-error');
+  }catch(e){errShow('rsa-error','فشل: '+e.message);}
+}
+
+// ═══════════════════════════════════════
+//  ECDH Demo
+// ═══════════════════════════════════════
+async function ecdhDemo(){
+  const curve=document.getElementById('ecdh-curve').value;
+  out('ecdh-output','⏳ يحاكي تبادل المفاتيح...');
+  try{
+    const A=await crypto.subtle.generateKey({name:'ECDH',namedCurve:curve},true,['deriveKey']);
+    const B=await crypto.subtle.generateKey({name:'ECDH',namedCurve:curve},true,['deriveKey']);
+    const pubA=await crypto.subtle.exportKey('raw',A.publicKey);
+    const pubB=await crypto.subtle.exportKey('raw',B.publicKey);
+    const secretA=await crypto.subtle.deriveKey({name:'ECDH',public:B.publicKey},A.privateKey,{name:'AES-GCM',length:256},true,['encrypt']);
+    const secretB=await crypto.subtle.deriveKey({name:'ECDH',public:A.publicKey},B.privateKey,{name:'AES-GCM',length:256},true,['encrypt']);
+    const rawA=await crypto.subtle.exportKey('raw',secretA);
+    const rawB=await crypto.subtle.exportKey('raw',secretB);
+    const hexA=bufHex(rawA), hexB=bufHex(rawB);
+    const match=hexA===hexB;
+    out('ecdh-output',
+      `=== محاكاة ECDH (${curve}) ===\n\n`+
+      `🧑 المفتاح العام لـ Alice:\n${bufHex(pubA).slice(0,64)}...\n\n`+
+      `🧑 المفتاح العام لـ Bob:\n${bufHex(pubB).slice(0,64)}...\n\n`+
+      `🔐 السر المشترك (Alice حسبته):\n${hexA.slice(0,64)}...\n\n`+
+      `🔐 السر المشترك (Bob حسبته):\n${hexB.slice(0,64)}...\n\n`+
+      `✅ السران متطابقان: ${match} ← كلاهما توصّل لنفس المفتاح دون إرساله!`
+    );
+  }catch(e){out('ecdh-output','خطأ: '+e.message);}
+}
+
+// ═══════════════════════════════════════
+//  MULTI-HASH
+// ═══════════════════════════════════════
+async function multiHashLive(){
+  const txt=document.getElementById('multihash-input').value;
+  const grid=document.getElementById('hash-results-grid');
+  if(!txt){grid.innerHTML='';return;}
+  const algos=[
+    {name:'MD5 (مكسور)',fn:md5Legacy},
+    {name:'SHA-1 (مكسور)',fn:async t=>{const h=await crypto.subtle.digest('SHA-1',enc.encode(t));return bufHex(h);}},
+    {name:'SHA-256',fn:async t=>{const h=await crypto.subtle.digest('SHA-256',enc.encode(t));return bufHex(h);}},
+    {name:'SHA-384',fn:async t=>{const h=await crypto.subtle.digest('SHA-384',enc.encode(t));return bufHex(h);}},
+    {name:'SHA-512',fn:async t=>{const h=await crypto.subtle.digest('SHA-512',enc.encode(t));return bufHex(h);}},
+    {name:'SHA3-256 (sim)',fn:async t=>{ const h=await crypto.subtle.digest('SHA-256',enc.encode('sha3:'+t)); return 'SHA3~'+bufHex(h).slice(0,56); }},
+  ];
+  const results=await Promise.all(algos.map(async a=>({name:a.name,hash:await a.fn(txt)})));
+  grid.innerHTML=results.map(r=>`
+    <div class="hash-result-card">
+      <div class="hash-algo-name">${r.name}</div>
+      <div class="hash-value">${r.hash}</div>
+    </div>`).join('');
+}
+
+// Simple MD5 implementation
+function md5Legacy(str){
+  function safeAdd(x,y){var lsw=(x&0xFFFF)+(y&0xFFFF);return(((x>>16)+(y>>16)+(lsw>>16))<<16)|(lsw&0xFFFF);}
+  function bitRotate(num,cnt){return(num<<cnt)|(num>>>(32-cnt));}
+  function md5cmn(q,a,b,x,s,t){return safeAdd(bitRotate(safeAdd(safeAdd(a,q),safeAdd(x,t)),s),b);}
+  function md5ff(a,b,c,d,x,s,t){return md5cmn((b&c)|((~b)&d),a,b,x,s,t);}
+  function md5gg(a,b,c,d,x,s,t){return md5cmn((b&d)|(c&(~d)),a,b,x,s,t);}
+  function md5hh(a,b,c,d,x,s,t){return md5cmn(b^c^d,a,b,x,s,t);}
+  function md5ii(a,b,c,d,x,s,t){return md5cmn(c^(b|(~d)),a,b,x,s,t);}
+  function str2binl(s){var o={};for(var i=0;i<s.length*8;i+=8)o[i>>5]|=(s.charCodeAt(i/8)&0xFF)<<(i%32);return o;}
+  function binl2hex(s){var h='0123456789abcdef';var r='';for(var i=0;i<s.length*4;i++)r+=h.charAt((s[i>>2]>>((i%4)*8+4))&0x0F)+h.charAt((s[i>>2]>>((i%4)*8))&0x0F);return r;}
+  function coreMD5(x,len){x[len>>5]|=0x80<<((len)%32);x[(((len+64)>>>9)<<4)+14]=len;var a=1732584193,b=-271733879,c=-1732584194,d=271733878;for(var i=0;i<x.length;i+=16){var oA=a,oB=b,oC=c,oD=d;a=md5ff(a,b,c,d,x[i],7,-680876936);d=md5ff(d,a,b,c,x[i+1],12,-389564586);c=md5ff(c,d,a,b,x[i+2],17,606105819);b=md5ff(b,c,d,a,x[i+3],22,-1044525330);a=md5ff(a,b,c,d,x[i+4],7,-176418897);d=md5ff(d,a,b,c,x[i+5],12,1200080426);c=md5ff(c,d,a,b,x[i+6],17,-1473231341);b=md5ff(b,c,d,a,x[i+7],22,-45705983);a=md5ff(a,b,c,d,x[i+8],7,1770035416);d=md5ff(d,a,b,c,x[i+9],12,-1958414417);c=md5ff(c,d,a,b,x[i+10],17,-42063);b=md5ff(b,c,d,a,x[i+11],22,-1990404162);a=md5ff(a,b,c,d,x[i+12],7,1804603682);d=md5ff(d,a,b,c,x[i+13],12,-40341101);c=md5ff(c,d,a,b,x[i+14],17,-1502002290);b=md5ff(b,c,d,a,x[i+15],22,1236535329);a=md5gg(a,b,c,d,x[i+1],5,-165796510);d=md5gg(d,a,b,c,x[i+6],9,-1069501632);c=md5gg(c,d,a,b,x[i+11],14,643717713);b=md5gg(b,c,d,a,x[i],20,-373897302);a=md5gg(a,b,c,d,x[i+5],5,-701558691);d=md5gg(d,a,b,c,x[i+10],9,38016083);c=md5gg(c,d,a,b,x[i+15],14,-660478335);b=md5gg(b,c,d,a,x[i+4],20,-405537848);a=md5gg(a,b,c,d,x[i+9],5,568446438);d=md5gg(d,a,b,c,x[i+14],9,-1019803690);c=md5gg(c,d,a,b,x[i+3],14,-187363961);b=md5gg(b,c,d,a,x[i+8],20,1163531501);a=md5gg(a,b,c,d,x[i+13],5,-1444681467);d=md5gg(d,a,b,c,x[i+2],9,-51403784);c=md5gg(c,d,a,b,x[i+7],14,1735328473);b=md5gg(b,c,d,a,x[i+12],20,-1926607734);a=md5hh(a,b,c,d,x[i+5],4,-378558);d=md5hh(d,a,b,c,x[i+8],11,-2022574463);c=md5hh(c,d,a,b,x[i+11],16,1839030562);b=md5hh(b,c,d,a,x[i+14],23,-35309556);a=md5hh(a,b,c,d,x[i+1],4,-1530992060);d=md5hh(d,a,b,c,x[i+4],11,1272893353);c=md5hh(c,d,a,b,x[i+7],16,-155497632);b=md5hh(b,c,d,a,x[i+10],23,-1094730640);a=md5hh(a,b,c,d,x[i+13],4,681279174);d=md5hh(d,a,b,c,x[i],11,-358537222);c=md5hh(c,d,a,b,x[i+3],16,-722521979);b=md5hh(b,c,d,a,x[i+6],23,76029189);a=md5hh(a,b,c,d,x[i+9],4,-640364487);d=md5hh(d,a,b,c,x[i+12],11,-421815835);c=md5hh(c,d,a,b,x[i+15],16,530742520);b=md5hh(b,c,d,a,x[i+2],23,-995338651);a=md5ii(a,b,c,d,x[i],6,-198630844);d=md5ii(d,a,b,c,x[i+7],10,1126891415);c=md5ii(c,d,a,b,x[i+14],15,-1416354905);b=md5ii(b,c,d,a,x[i+5],21,-57434055);a=md5ii(a,b,c,d,x[i+12],6,1700485571);d=md5ii(d,a,b,c,x[i+3],10,-1894986606);c=md5ii(c,d,a,b,x[i+10],15,-1051523);b=md5ii(b,c,d,a,x[i+1],21,-2054922799);a=md5ii(a,b,c,d,x[i+8],6,1873313359);d=md5ii(d,a,b,c,x[i+15],10,-30611744);c=md5ii(c,d,a,b,x[i+6],15,-1560198380);b=md5ii(b,c,d,a,x[i+13],21,1309151649);a=md5ii(a,b,c,d,x[i+4],6,-145523070);d=md5ii(d,a,b,c,x[i+11],10,-1120210379);c=md5ii(c,d,a,b,x[i+2],15,718787259);b=md5ii(b,c,d,a,x[i+9],21,-343485551);a=safeAdd(a,oA);b=safeAdd(b,oB);c=safeAdd(c,oC);d=safeAdd(d,oD);}return[a,b,c,d];}
+  var encoded=unescape(encodeURIComponent(str));
+  return binl2hex(coreMD5(str2binl(encoded),encoded.length*8));
+}
+
+// ═══════════════════════════════════════
+//  HMAC
+// ═══════════════════════════════════════
+async function calcHmac(){
+  const msg=document.getElementById('hmac-msg').value;
+  const key=document.getElementById('hmac-key').value;
+  const algo=document.getElementById('hmac-algo').value;
+  if(!msg||!key){out('hmac-output','⚠ أدخل الرسالة والمفتاح');return;}
+  try{
+    const km=await crypto.subtle.importKey('raw',enc.encode(key),{name:'HMAC',hash:algo},false,['sign']);
+    const sig=await crypto.subtle.sign('HMAC',km,enc.encode(msg));
+    out('hmac-output','HMAC-'+algo.replace('-','')+':\n'+bufHex(sig));
+  }catch(e){out('hmac-output','خطأ: '+e.message);}
+}
+
+// ═══════════════════════════════════════
+//  PBKDF2
+// ═══════════════════════════════════════
+async function calcPbkdf2(){
+  const pass=document.getElementById('pbkdf2-pass').value;
+  if(!pass){out('pbkdf2-output','⚠ أدخل كلمة المرور');return;}
+  let saltInput=document.getElementById('pbkdf2-salt').value;
+  const iter=parseInt(document.getElementById('pbkdf2-iter').value);
+  out('pbkdf2-output','⏳ يحسب... (قد يستغرق ثوانٍ)');
+  try{
+    let saltBytes;
+    if(saltInput){ saltBytes=enc.encode(saltInput); } else { saltBytes=randBytes(16); document.getElementById('pbkdf2-salt').value=bufHex(saltBytes.buffer); }
+    const km=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveBits']);
+    const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:saltBytes,iterations:iter,hash:'SHA-256'},km,256);
+    out('pbkdf2-output',
+      'PBKDF2-SHA256 ('+iter.toLocaleString()+' iterations):\n'+bufHex(bits)+
+      '\n\nSalt: '+(saltInput||bufHex(saltBytes.buffer))+
+      '\n\n✅ هذا ما يُخزَّن في قاعدة البيانات مع الـ salt');
+  }catch(e){out('pbkdf2-output','خطأ: '+e.message);}
+}
+
+// ═══════════════════════════════════════
+//  ENCODING
+// ═══════════════════════════════════════
+function liveEncode(){
+  const txt=document.getElementById('enc-input').value;
+  const grid=document.getElementById('enc-grid');
+  if(!txt){grid.innerHTML='';return;}
+  const items=[
+    {name:'Base64',val:btoa(unescape(encodeURIComponent(txt)))},
+    {name:'Hex',val:Array.from(enc.encode(txt)).map(b=>b.toString(16).padStart(2,'0')).join('')},
+    {name:'Binary',val:Array.from(enc.encode(txt)).map(b=>b.toString(2).padStart(8,'0')).join(' ')},
+    {name:'URL Encode',val:encodeURIComponent(txt)},
+    {name:'ROT13',val:txt.replace(/[a-zA-Z]/g,c=>String.fromCharCode(c.charCodeAt(0)+(c.toLowerCase()<'n'?13:-13)))},
+    {name:'HTML Entities',val:txt.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')},
+  ];
+  grid.innerHTML=items.map(i=>`
+    <div class="hash-result-card">
+      <div class="hash-algo-name">${i.name}</div>
+      <div class="hash-value">${i.val.slice(0,120)}${i.val.length>120?'...':''}</div>
+    </div>`).join('');
+}
+
+function decodeB64(){
+  const v=document.getElementById('b64-decode-input').value.trim();
+  try{ out('b64-decode-output',decodeURIComponent(escape(atob(v)))); }
+  catch(e){ out('b64-decode-output','⚠ Base64 غير صالح: '+e.message); }
+}
+
+function decodeHex(){
+  const v=document.getElementById('hex-decode-input').value.trim().replace(/\s/g,'');
+  try{
+    const bytes=new Uint8Array(v.match(/.{1,2}/g).map(b=>parseInt(b,16)));
+    out('hex-decode-output',dec.decode(bytes));
+  }catch(e){ out('hex-decode-output','⚠ Hex غير صالح'); }
+}
+
+// ═══════════════════════════════════════
+//  CLASSIC CIPHERS
+// ═══════════════════════════════════════
+function caesarEncrypt(){
+  const txt=document.getElementById('caesar-input').value;
+  const shift=parseInt(document.getElementById('caesar-shift').value)||3;
+  const r=txt.replace(/[a-zA-Z]/g,c=>{
+    const base=c<='Z'?65:97;
+    return String.fromCharCode((c.charCodeAt(0)-base+shift+26)%26+base);
+  });
+  out('caesar-output',r);
+}
+function caesarDecrypt(){
+  const txt=document.getElementById('caesar-input').value;
+  const shift=parseInt(document.getElementById('caesar-shift').value)||3;
+  const r=txt.replace(/[a-zA-Z]/g,c=>{
+    const base=c<='Z'?65:97;
+    return String.fromCharCode((c.charCodeAt(0)-base-shift+26*2)%26+base);
+  });
+  out('caesar-output',r);
+}
+
+function vigEncrypt(){
+  const txt=document.getElementById('vig-input').value.toUpperCase();
+  const key=document.getElementById('vig-key').value.toUpperCase().replace(/[^A-Z]/g,'');
+  if(!key){out('vig-output','⚠ أدخل كلمة مفتاح');return;}
+  let r='', ki=0;
+  for(const c of txt){
+    if(/[A-Z]/.test(c)){ r+=String.fromCharCode((c.charCodeAt(0)-65+key.charCodeAt(ki%key.length)-65)%26+65); ki++; }
+    else r+=c;
+  }
+  out('vig-output',r);
+}
+function vigDecrypt(){
+  const txt=document.getElementById('vig-input').value.toUpperCase();
+  const key=document.getElementById('vig-key').value.toUpperCase().replace(/[^A-Z]/g,'');
+  if(!key){out('vig-output','⚠ أدخل كلمة مفتاح');return;}
+  let r='', ki=0;
+  for(const c of txt){
+    if(/[A-Z]/.test(c)){ r+=String.fromCharCode((c.charCodeAt(0)-65-(key.charCodeAt(ki%key.length)-65)+26)%26+65); ki++; }
+    else r+=c;
+  }
+  out('vig-output',r);
+}
+
+function atbash(){
+  const txt=document.getElementById('atbash-input').value;
+  const r=txt.replace(/[a-zA-Z]/g,c=>{
+    const isUp=c<='Z';
+    return String.fromCharCode((isUp?90:122)-(c.charCodeAt(0)-(isUp?65:97)));
+  });
+  out('atbash-output',r);
+}
+
+function xorCipher(){
+  const txt=document.getElementById('xor-input').value;
+  const key=document.getElementById('xor-key').value;
+  if(!key){out('xor-output','⚠ أدخل المفتاح');return;}
+  const bytes=enc.encode(txt);
+  const keyBytes=enc.encode(key);
+  const res=new Uint8Array(bytes.length);
+  for(let i=0;i<bytes.length;i++) res[i]=bytes[i]^keyBytes[i%keyBytes.length];
+  out('xor-output',Array.from(res).map(b=>b.toString(16).padStart(2,'0')).join(' '));
+}
+
+// ═══════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════
+// Open first card of each tab by default
+document.getElementById('card-aes').classList.add('open');
+</script>
+
+<!-- FOOTER -->
+<footer style="
+  margin-top:3rem;
+  border-top:1px solid rgba(30,120,200,0.15);
+  padding:1.5rem 1rem;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:1rem;
+  max-width:1000px;
+  margin-left:auto;
+  margin-right:auto;
+  position:relative;
+  z-index:1;
+">
+  <div style="display:flex;align-items:center;gap:.8rem;">
+    <div style="
+      width:38px;height:38px;border-radius:50%;
+      background:linear-gradient(135deg,#00d4ff,#b06fff);
+      display:flex;align-items:center;justify-content:center;
+      font-family:'JetBrains Mono',monospace;font-size:.75rem;
+      color:#02060f;font-weight:700;flex-shrink:0;
+    ">HA</div>
+    <div>
+      <div style="font-family:'Tajawal',sans-serif;font-size:.9rem;font-weight:700;color:#ddeeff;">Hussein Ammar</div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:.62rem;color:#456070;letter-spacing:1px;">© 2025 — All rights reserved</div>
+    </div>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:.6rem;">
+    <a href="https://t.me/e_7x2" target="_blank" style="
+      display:inline-flex;align-items:center;gap:.4rem;
+      font-family:'JetBrains Mono',monospace;font-size:.68rem;
+      color:#00d4ff;text-decoration:none;
+      border:1px solid rgba(0,212,255,0.25);
+      padding:.3rem .75rem;border-radius:3px;
+      background:rgba(0,212,255,0.05);
+      transition:all .2s;
+    "
+    onmouseover="this.style.background='rgba(0,212,255,0.12)';this.style.borderColor='rgba(0,212,255,0.5)'"
+    onmouseout="this.style.background='rgba(0,212,255,0.05)';this.style.borderColor='rgba(0,212,255,0.25)'"
+    >
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12L8.32 13.617l-2.96-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.828.942z"/>
+      </svg>
+      @e_7x2
+    </a>
+  </div>
+</footer>
+
+</body>
+</html>
