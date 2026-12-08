@@ -1,6 +1,6 @@
 # crypto-lab
 Encrypt, decrypt, and hash text using real cryptographic algorithms — all running client-side in the browser
-https://husseinammr.github.io/crypto-lab/ رابط الموقع
+**[🌐 جرّب المشروع مباشرة](https://husseinammr.github.io/crypto-lab/)**
 
 # 🔐 CryptoLab — مكتبة التشفير التفاعلية
 
@@ -64,3 +64,13 @@ git clone https://github.com/username/cryptolab.git
 cd cryptolab
 # افتح index.html مباشرة في المتصفح
 open index.html
+
+
+<!-- author-footer -->
+---
+
+<div align="center">
+
+**Developed by [Hussein Ammar](https://github.com/husseinammr)** · حسين عمار
+
+</div>
