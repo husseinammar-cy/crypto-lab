@@ -1,3 +1,13 @@
+<!-- banner -->
+<p align="center"><img src="docs/banner.svg" alt="CryptoLab" width="100%"></p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=white" alt="JavaScript">
+</p>
+<!-- /banner -->
+
+<p align="center"><img src="docs/screenshot.png" alt="CryptoLab screenshot" width="90%"></p>
+
 # crypto-lab
 Encrypt, decrypt, and hash text using real cryptographic algorithms — all running client-side in the browser
 **[🌐 جرّب المشروع مباشرة](https://husseinammar-cy.github.io/crypto-lab/)**
